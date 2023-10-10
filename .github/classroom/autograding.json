@@ -1,0 +1,24 @@
+{
+  "tests": [
+    {
+      "name": "Basic Test",
+      "setup": "",
+      "run": "python -m unittest tests.maze_adventure_tests.MazeAdventureTests.test_basic_path",
+      "input": "",
+      "output": "",
+      "comparison": "exact",
+      "timeout": 1,
+      "points": 1
+    },
+    {
+      "name": "All Rooms 1 Away",
+      "setup": "",
+      "run": "python -m unittest tests.maze_adventure_tests.MazeAdventureTests.test_all_rooms_distance_1",
+      "input": "",
+      "output": "",
+      "comparison": "exact",
+      "timeout": 1,
+      "points": 1
+    }
+  ]
+}
