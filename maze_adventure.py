@@ -44,7 +44,7 @@ class AdjacentRoomInfo:
 class MazeRoom:
     def __init__(self, adjacent_rooms: List[AdjacentRoomInfo], item: str = None, required_item: str = None) -> None:
         #TODO: Implement constructor
-        pass
+        self.adjacent_rooms: List[AdjacentRoomInfo]=adjacent_rooms
 
 # Class: Maze
 # ***************************************************
@@ -67,7 +67,9 @@ class Maze:
     #
     # Note: you can add whatever attributes you would like.  It does not have to be limited to the parameters.
     def __init__(self, maze: Dict[str,MazeRoom], start_room: str, end_room: str) -> None: 
-        pass
+        self.maze: Dict[str,MazeRoom]=maze
+        self.start_room:str=start_room
+        self.end_room:str=end_room
 
     # TODO: solve_maze
     # ***************************************************
@@ -84,7 +86,10 @@ class Maze:
     # Important: Use deepcopy(object) to make separate copies of an object and all its inner components. Not using this
     # will cause dictionaries to be shared across stacks. ALSO, the start room should have 0 as its DISTANCE_TRAVELED.
     def solve_maze(self) -> Stack[Dict]:
-        pass
+        maze_paths:Queue[Stack[Dict]]=Queue()
+        
+        
+
 
 
     # TODO (optional): implements_locked_room_extension (optional for Locked Room Extension only)
