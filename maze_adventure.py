@@ -70,6 +70,20 @@ class Maze:
         self.maze: Dict[str,MazeRoom]=maze
         self.start_room:str=start_room
         self.end_room:str=end_room
+        self.rooms_visited:set[str]=Set([self.start_room])
+        self.distance_traveled:int=0
+    
+    def count_rooms_can_visit(self, current_room):
+        choices:int=0
+        valid_rooms:Queue=Queue()
+        mz_room_obj:MazeRoom=self.maze[current_room]
+        for room_info in mz_room_obj.adjacent_rooms:
+            if room_info.room_name not in self.rooms_visited:
+                choices+=1
+                valid_rooms.enqueue(room_info.room_name)
+        return choices, valid_rooms
+
+
 
     # TODO: solve_maze
     # ***************************************************
@@ -87,6 +101,18 @@ class Maze:
     # will cause dictionaries to be shared across stacks. ALSO, the start room should have 0 as its DISTANCE_TRAVELED.
     def solve_maze(self) -> Stack[Dict]:
         maze_paths:Queue[Stack[Dict]]=Queue()
+        maze_paths[0].push({TARGET_ROOM: start_room, DISTANCE_TRAVELED: self.distance_traveled}) #self.distance_traveled 0 for now
+        
+        #put all this into some kind of while loop################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################
+        current_room:Stack[Dict]=maze_paths.dequeue()
+        num_iterations, valid_rooms_list=self.count_rooms_can_visit(self.start_room)
+        for x in range(num_iterations):
+            split_path=deepcopy(current_room)
+            split_path.push({valid_rooms_list.dequeue(): self.distance_traveled}) #update distance_traveled properly #################################################################################################
+
+
+
+
         
         
 
