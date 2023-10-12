@@ -71,17 +71,23 @@ class Maze:
         self.start_room:str=start_room
         self.end_room:str=end_room
         self.rooms_visited:set[str]=Set([self.start_room])
-        self.distance_traveled:int=0
+
     
-    def count_rooms_can_visit(self, current_room):
-        choices:int=0
+    def count_rooms_can_visit(self, current_room:str)->Queue:
         valid_rooms:Queue=Queue()
         mz_room_obj:MazeRoom=self.maze[current_room]
         for room_info in mz_room_obj.adjacent_rooms:
             if room_info.room_name not in self.rooms_visited:
-                choices+=1
                 valid_rooms.enqueue(room_info.room_name)
-        return choices, valid_rooms
+        return valid_rooms
+
+    def distance_to_room(self, starting_room:str, intended_room:str)->int:
+        mz_room_obj:MazeRoom=self.maze[starting_room]
+        for room_info in mz_room_obj.adjacent_rooms:
+            if room_info.room_name==intended_room:
+                return room_info.distance
+        return -1 #we will never get here unless invalid room name (not in adjacent room)
+
 
 
 
@@ -100,16 +106,23 @@ class Maze:
     # Important: Use deepcopy(object) to make separate copies of an object and all its inner components. Not using this
     # will cause dictionaries to be shared across stacks. ALSO, the start room should have 0 as its DISTANCE_TRAVELED.
     def solve_maze(self) -> Stack[Dict]:
-        maze_paths:Queue[Stack[Dict]]=Queue()
-        maze_paths[0].push({TARGET_ROOM: start_room, DISTANCE_TRAVELED: self.distance_traveled}) #self.distance_traveled 0 for now
-        
-        #put all this into some kind of while loop################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################
-        current_room:Stack[Dict]=maze_paths.dequeue()
-        num_iterations, valid_rooms_list=self.count_rooms_can_visit(self.start_room)
-        for x in range(num_iterations):
-            split_path=deepcopy(current_room)
-            split_path.push({valid_rooms_list.dequeue(): self.distance_traveled}) #update distance_traveled properly #################################################################################################
+        succeeded:bool=False
+        maze_paths:Queue[Stack[Dict]]=Queue()#maze_paths initialization 
+        maze_stack=Stack()
+        maze_stack.push({TARGET_ROOM: self.start_room, DISTANCE_TRAVELED: 0}) 
+        maze_paths.enqueue(maze_stack)#max_path initialization over
 
+
+        #put all this into some kind of while loop
+        current_room_stack:Stack[Dict]=maze_paths.dequeue()
+        #self.start_room=
+        valid_rooms_list=self.count_rooms_can_visit(self.start_room)
+        while(not valid_rooms_list.is_empty()):
+            split_path:Stack[Dict]=deepcopy(current_room_stack)
+            temp_room_name:str=valid_rooms_list.dequeue()
+            split_path.push({TARGET_ROOM:temp_room_name, DISTANCE_TRAVELED: self.distance_to_room(self.start_room, temp_room_name)}) #pushing 1 dictionary to stack
+            self.rooms_visited.add(temp_room_name) 
+            maze_paths.enqueue(split_path) #enqueing stack to queue
 
 
 
