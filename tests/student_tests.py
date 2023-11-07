@@ -68,12 +68,12 @@ class maze_adventure_student_tests(TestCase):
     def test_path_with_no_solution(self):
         # create a dictionary with room names as keys and MazeRoom objects as values
         map = {
-            "A" :  MazeRoom([AdjacentRoomInfo("B", 3), AdjacentRoomInfo("C", 4)] ),
-            "B" :  MazeRoom([AdjacentRoomInfo("D", 2)]),
-            "C" :  MazeRoom([AdjacentRoomInfo("B", 2)])
+            "A" :  MazeRoom([AdjacentRoomInfo("B", 3), AdjacentRoomInfo("C", 4)]),
+            "C" :  MazeRoom([AdjacentRoomInfo("D", 2)]),
+            "E" :  MazeRoom([AdjacentRoomInfo("F", 2)])
         }
         # create a Maze object from the dictionary, picking a start room and end room
-
+        maze=Maze(map, "A", "F")
         # call solve_maze and make sure the result is None
-
-        raise NotImplementedError
+        solution=maze.solve_maze()
+        self.assertEqual(solution, None)

@@ -109,30 +109,33 @@ class Maze:
     #
     # Important: Use deepcopy(object) to make separate copies of an object and all its inner components. Not using this
     # will cause dictionaries to be shared across stacks. ALSO, the start room should have 0 as its DISTANCE_TRAVELED.
+
+
+
     def solve_maze(self) -> Stack[Dict]:
         maze_paths_queue:Queue[Stack[Dict]]=Queue()#maze_paths_queue initialization 
-        maze_stack=Stack()
-        maze_stack.push({TARGET_ROOM: self.start_room, DISTANCE_TRAVELED: 0, "cycles_left":0}) 
+        maze_stack:Stack=Stack()
+        maze_stack.push({TARGET_ROOM: self.start_room, DISTANCE_TRAVELED: 0, "cycles_left":0}) #cycles left represents number of cycles left in the queue, with a value of 1 representing having reached the room
         maze_paths_queue.enqueue(maze_stack)#max_paths_queue initialization over
         while True:
-            process_room_stack:Stack[Dict]=maze_paths_queue.dequeue()            
-            if((process_room_stack.peek())["cycles_left"]>1):
-                path_but_closer:Stack[Dict]=deepcopy(process_room_stack)
-                path_but_closer.peek()["cycles_left"]-=1
-                maze_paths_queue.enqueue(path_but_closer)
-            else: #0 or 1 (0 for starting room)
-                if (process_room_stack.peek()[TARGET_ROOM]==self.end_room) and (process_room_stack.peek()["cycles_left"]==1):
-                    return process_room_stack
-                self.rooms_visited.add((process_room_stack.peek())[TARGET_ROOM])
-                self.start_room=(process_room_stack.peek())[TARGET_ROOM]
+            process_room_stack:Stack[Dict]=maze_paths_queue.dequeue() #get the first stack from the queue            
+            if((process_room_stack.peek())["cycles_left"]>0): #check if it needs to be sent back to the queue or can be processed for further paths
+                path_but_closer:Stack[Dict]=deepcopy(process_room_stack) #if it needs to be sent back, make a deepcopy of the stack object
+                path_but_closer.peek()["cycles_left"]-=1 #reduces cycles_left by 1 so you simulate getting closer to the intended target room
+                maze_paths_queue.enqueue(path_but_closer) #now send it back to the queue
+            else: #cycles_left 0, meaning you have reached the intended target room
+                if (process_room_stack.peek()[TARGET_ROOM]==self.end_room) and (process_room_stack.peek()["cycles_left"]==0): #you have reached the final target room and have gone through the queue enough times
+                    return process_room_stack #this is what we are aiming for!
+                self.rooms_visited.add((process_room_stack.peek())[TARGET_ROOM]) #we have officially "reached" the intended target room, hence we can mark it as visited. Can never contain the end room becuse once you reach the end, instant return
+                self.start_room=(process_room_stack.peek())[TARGET_ROOM] #assign new start room to process for paths now that we have reached the intended target
                 valid_rooms_list:Queue=self.count_rooms_can_visit(self.start_room) #now we can go through the further possibilities          
-                while(not valid_rooms_list.is_empty()):
+                while(not valid_rooms_list.is_empty()): #go though all possible paths from the current start room
                     split_path:Stack[Dict]=deepcopy(process_room_stack)
                     temp_room_name:str=valid_rooms_list.dequeue()
-                    split_path.push({TARGET_ROOM:temp_room_name, DISTANCE_TRAVELED: self.distance_to_room(self.start_room, temp_room_name), "cycles_left": self.distance_to_room(self.start_room, temp_room_name)}) #pushing 1 dictionary with 2 keys and values to stack
+                    split_path.push({TARGET_ROOM:temp_room_name, DISTANCE_TRAVELED: self.distance_to_room(self.start_room, temp_room_name), "cycles_left": self.distance_to_room(self.start_room, temp_room_name)-1}) #pushing 1 dictionary with 2 keys and values to stack
                     maze_paths_queue.enqueue(split_path) #enqueing stack to queue
-                if maze_paths_queue.is_empty():
-                    return None
+                if maze_paths_queue.is_empty(): #when a stack is getting processed, it is removed from the queue. It is only added back if new paths are found
+                    return None #If no paths are ever availailable, no way possible to reach end
             
         
         
@@ -151,40 +154,4 @@ class Maze:
     # don't do the extension, keep this as is.
     def implements_locked_room_extension(self) -> bool:
         return False
-
-# A="A"
-# B="B"
-# C="C"
-# E="E"
-#pseudocode testing
-# map = {
-#             "A" :  MazeRoom([AdjacentRoomInfo("B", 2),
-#                 AdjacentRoomInfo("C", 2), AdjacentRoomInfo("Z", 3)]),
-#             "B" :  MazeRoom([AdjacentRoomInfo("D", 1)]),
-#             "C" :  MazeRoom([AdjacentRoomInfo("D", 2)]),
-#             "D" : MazeRoom([AdjacentRoomInfo("E", 2), AdjacentRoomInfo("F", 2)]),
-#             "E" :  MazeRoom([AdjacentRoomInfo("G", 3)]),
-#             "F" :  MazeRoom([AdjacentRoomInfo("G", 2)]),
-#             "Z" : MazeRoom([]),
-#             "G" : MazeRoom([])
-#         }
-# map={"A" :  MazeRoom([AdjacentRoomInfo("B", 2)]),
-#         "C" :  MazeRoom([AdjacentRoomInfo("D", 1)])}
-# maze = Maze(map, "A", "D")
-# solution = maze.solve_maze()
-# print(solution)
-# answer_front_queue=Queue()
-# while not solution.is_empty():
-#     answer_front_queue.enqueue(solution.pop())
-# while not answer_front_queue.is_empty():
-#     print(answer_front_queue.dequeue())
-# print()
-# print(f"from A to B {maze.distance_to_room(A,B)} steps")
-# print(f"from A to C {maze.distance_to_room(A,C)} steps")
-# print(f"from B to E {maze.distance_to_room(B,E)} steps")
-
-
-
-
-
 
